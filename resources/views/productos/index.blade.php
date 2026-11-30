@@ -8,7 +8,7 @@
     @endif
 </div>
 
-<!-- RF-002: Barra de Búsqueda y Filtros -->
+{{-- RF-002: Barra de Búsqueda y Filtros --}}
 <div class="card shadow-sm mb-4">
     <div class="card-body">
         <form method="GET" action="{{ route('productos.index') }}">

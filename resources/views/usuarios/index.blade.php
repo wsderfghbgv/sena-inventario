@@ -3,13 +3,14 @@
 @section('content')
 <div class="d-flex justify-content-between align-items-center mb-3">
     <div>
+        {{-- RF-021: Gestión de usuarios y roles --}}
         <h2 class="fw-bold mb-0">Gestión de Usuarios</h2>
-        <p class="text-muted small mb-0">Administración de credenciales, roles normalizados y accesos al sistema (RF-021)</p>
+        <p class="text-muted small mb-0">Administración de credenciales, roles normalizados y accesos al sistema</p>
     </div>
     <a href="{{ route('usuarios.create') }}" class="btn btn-primary">+ Nuevo Usuario</a>
 </div>
 
-<!-- Filtros de búsqueda (RF-021) -->
+{{-- RF-021: Filtros de búsqueda --}}
 <div class="card shadow-sm mb-4">
     <div class="card-body">
         <form method="GET" action="{{ route('usuarios.index') }}">

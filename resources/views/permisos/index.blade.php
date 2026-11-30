@@ -3,8 +3,9 @@
 @section('content')
 <div class="d-flex justify-content-between align-items-center mb-3">
     <div>
+        {{-- RF-022: Modificar permisos y matriz de acceso --}}
         <h2 class="fw-bold mb-0">Gestión de Permisos por Rol</h2>
-        <p class="text-muted small mb-0">Configuración granular del control de acceso en servidor (RF-022)</p>
+        <p class="text-muted small mb-0">Configuración granular del control de acceso en servidor</p>
     </div>
 </div>
 

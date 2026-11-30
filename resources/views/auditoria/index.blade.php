@@ -3,8 +3,9 @@
 @section('content')
 <div class="d-flex justify-content-between align-items-center mb-3">
     <div>
+        {{-- RF-023: Consultar historial de acciones críticas (inmutable) --}}
         <h2 class="fw-bold mb-0">Historial de Auditoría</h2>
-        <p class="text-muted small mb-0">Registro histórico e inmutable de acciones críticas (RF-023)</p>
+        <p class="text-muted small mb-0">Registro histórico e inmutable de acciones críticas</p>
     </div>
 </div>
 

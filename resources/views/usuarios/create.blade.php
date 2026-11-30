@@ -8,7 +8,8 @@
                 <div class="d-flex align-items-center mb-3">
                     <h3 class="fw-bold mb-0">Registrar Usuario</h3>
                 </div>
-                <p class="text-muted small">Cree una cuenta y vincule el rol desde la tabla de roles (RF-021).</p>
+                {{-- RF-021: Creación de usuarios y vinculación con tabla de roles --}}
+                <p class="text-muted small">Cree una cuenta y vincule el rol desde la tabla de roles.</p>
 
                 @if ($errors->any())
                     <div class="alert alert-danger py-2 small">

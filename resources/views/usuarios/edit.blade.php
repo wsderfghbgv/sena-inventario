@@ -8,7 +8,8 @@
                 <div class="d-flex align-items-center mb-3">
                     <h3 class="fw-bold mb-0">Editar Usuario y Rol</h3>
                 </div>
-                <p class="text-muted small">Actualice información, rol asignado o estado de acceso (RF-021).</p>
+                {{-- RF-021: Modificación de información, rol asignado y estado de acceso --}}
+                <p class="text-muted small">Actualice información, rol asignado o estado de acceso.</p>
 
                 @if ($errors->any())
                     <div class="alert alert-danger py-2 small">
