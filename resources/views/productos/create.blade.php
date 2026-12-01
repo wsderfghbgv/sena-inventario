@@ -20,13 +20,13 @@
                 <form action="{{ route('productos.store') }}" method="POST">
                     @csrf
                     <div class="mb-3">
-                        <label class="form-label">Código Único:</label>
-                        <input type="text" name="codigo" class="form-control" value="{{ old('codigo') }}" required>
+                        <label for="codigo" class="form-label">Código Único:</label>
+                        <input type="text" name="codigo" id="codigo" class="form-control sin-espacios" value="{{ old('codigo') }}" pattern="\S+" title="No se permiten espacios" required>
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label">Nombre:</label>
-                        <input type="text" name="nombre" class="form-control" value="{{ old('nombre') }}" required>
+                        <label for="nombre" class="form-label">Nombre:</label>
+                        <input type="text" name="nombre" id="nombre" class="form-control sin-espacios" value="{{ old('nombre') }}" pattern="\S+" title="No se permiten espacios" required>
                     </div>
 
                     <div class="mb-3">
@@ -37,7 +37,7 @@
                     <div class="mb-3">
                         <label for="categoria" class="form-label">Categoría:</label>
                         <select name="categoria" id="categoria" class="form-select" required>
-                            <option value="">-- Seleccione una categoría --</option>
+                            <option value=""> Seleccione una categoría </option>
                             @php
                                 $categorias = [
                                     'Tecnología y Cómputo',
@@ -61,9 +61,19 @@
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label">Unidad de Medida (Opcional):</label>
-                        <input type="text" name="unidad" class="form-control" placeholder="Ej: Unidades, Metros, Litros" value="{{ old('unidad') }}">
-                        <small class="text-muted">Si se deja vacío, se guardará como 'Unidad'.</small>
+                        <label for="unidad_cantidad" class="form-label">Unidad de Medida (Opcional):</label>
+                        <div class="input-group">
+                            <input type="number" name="unidad_cantidad" id="unidad_cantidad" class="form-control sin-espacios"
+                                   value="{{ old('unidad_cantidad') }}" placeholder="Cantidad (ej: 5)" min="0.01" step="any">
+                            <select name="unidad_tipo" id="unidad_tipo" class="form-select">
+                                <option value="">Seleccione una unidad</option>
+                                @foreach($unidades as $abreviatura => $etiqueta)
+                                    <option value="{{ $abreviatura }}" {{ old('unidad_tipo') == $abreviatura ? 'selected' : '' }}>
+                                        {{ $etiqueta }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
                     </div>
 
                     <div class="mb-3">

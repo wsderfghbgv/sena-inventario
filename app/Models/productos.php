@@ -11,6 +11,15 @@ class productos extends Model
 
     protected $table = 'productos';
 
+    /**
+     * Unidades de medida permitidas (abreviatura => etiqueta)
+     */
+    public const UNIDADES = [
+        'g' => 'Gramos (g)',
+        'kg' => 'Kilos (kg)',
+        't' => 'Toneladas (t)',
+    ];
+
     protected $fillable = [
         'codigo',
         'nombre',

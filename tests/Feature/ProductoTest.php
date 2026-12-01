@@ -53,10 +53,10 @@ class ProductoTest extends TestCase
 
         $response = $this->post(route('productos.store'), [
             'codigo' => 'PROD-TEST-001',
-            'nombre' => 'Multímetro Digital',
+            'nombre' => 'Multímetro_Digital',
             'descripcion' => 'Instrumento de medición',
             'categoria' => 'Equipos de Medición',
-            'unidad' => 'Unidad',
+            'unidad' => 'g',
             'estado' => 'activo',
         ]);
 
@@ -64,7 +64,8 @@ class ProductoTest extends TestCase
 
         $this->assertDatabaseHas('productos', [
             'codigo' => 'PROD-TEST-001',
-            'nombre' => 'Multímetro Digital',
+            'nombre' => 'Multímetro_Digital',
+            'unidad' => 'g',
             'stock' => 0,
             'estado' => 'activo',
         ]);
@@ -94,9 +95,9 @@ class ProductoTest extends TestCase
 
         $response = $this->post(route('productos.store'), [
             'codigo' => 'PROD-DUP-01',
-            'nombre' => 'Otro Osciloscopio',
+            'nombre' => 'Otro_Osciloscopio',
             'categoria' => 'Equipos de Medición',
-            'unidad' => 'Unidad',
+            'unidad' => 'kg',
             'estado' => 'activo',
         ]);
 
@@ -158,9 +159,9 @@ class ProductoTest extends TestCase
         ]);
 
         $response = $this->put(route('productos.update', $prod->id), [
-            'nombre' => 'Nombre Actualizado',
+            'nombre' => 'Nombre_Actualizado',
             'categoria' => 'Materiales e Insumos',
-            'unidad' => 'Metro',
+            'unidad' => 't',
             'estado' => 'inactivo',
         ]);
 
@@ -169,7 +170,8 @@ class ProductoTest extends TestCase
         $this->assertDatabaseHas('productos', [
             'id' => $prod->id,
             'codigo' => 'ORIG-100', // El código no cambia
-            'nombre' => 'Nombre Actualizado',
+            'nombre' => 'Nombre_Actualizado',
+            'unidad' => 't',
             'estado' => 'inactivo',
             'stock' => 15, // El stock no se altera directamente en edición
         ]);
@@ -219,5 +221,109 @@ class ProductoTest extends TestCase
         $response = $this->get(route('productos.create'));
 
         $response->assertStatus(403);
+    }
+
+    public function test_no_permite_espacios_en_codigo_nombre_y_unidad(): void
+    {
+        $this->actingAs($this->admin);
+
+        $response = $this->post(route('productos.store'), [
+            'codigo' => 'PROD 001',
+            'nombre' => 'Producto Con Espacios',
+            'categoria' => 'Otros',
+            'unidad' => 'kilos gr',
+            'estado' => 'activo',
+        ]);
+
+        $response->assertSessionHasErrors(['codigo', 'nombre', 'unidad']);
+        $this->assertDatabaseCount('productos', 0);
+
+        $prod = productos::create([
+            'codigo' => 'SIN-ESP-01',
+            'nombre' => 'Producto_Valido',
+            'categoria' => 'Otros',
+            'unidad' => 'kg',
+            'stock' => 0,
+            'estado' => 'activo',
+        ]);
+
+        $updateResponse = $this->put(route('productos.update', $prod->id), [
+            'nombre' => 'Con Espacio',
+            'categoria' => 'Otros',
+            'unidad' => 'otra unidad',
+            'estado' => 'activo',
+        ]);
+
+        $updateResponse->assertSessionHasErrors(['nombre', 'unidad']);
+    }
+
+    public function test_unidad_de_medida_acepta_abreviaturas_validas_y_rechaza_otras(): void
+    {
+        $this->actingAs($this->admin);
+
+        $casos = [
+            ['cantidad' => '500', 'tipo' => 'g', 'esperado' => '500g'],
+            ['cantidad' => '5', 'tipo' => 'kg', 'esperado' => '5kg'],
+            ['cantidad' => '2.5', 'tipo' => 't', 'esperado' => '2.5t'],
+        ];
+
+        foreach ($casos as $index => $caso) {
+            $response = $this->post(route('productos.store'), [
+                'codigo' => "UNI-0{$index}",
+                'nombre' => "Producto_{$caso['tipo']}",
+                'categoria' => 'Materiales e Insumos',
+                'unidad_cantidad' => $caso['cantidad'],
+                'unidad_tipo' => $caso['tipo'],
+                'estado' => 'activo',
+            ]);
+
+            $response->assertRedirect(route('productos.index'));
+            $this->assertDatabaseHas('productos', [
+                'codigo' => "UNI-0{$index}",
+                'unidad' => $caso['esperado'],
+            ]);
+        }
+
+        // Cantidad sin seleccionar tipo debe ser rechazada
+        $sinTipoResponse = $this->post(route('productos.store'), [
+            'codigo' => 'UNI-SIN-TIPO',
+            'nombre' => 'Producto_Sin_Tipo',
+            'categoria' => 'Materiales e Insumos',
+            'unidad_cantidad' => '5',
+            'unidad_tipo' => '',
+            'estado' => 'activo',
+        ]);
+        $sinTipoResponse->assertSessionHasErrors(['unidad_tipo']);
+
+        // Unidad no permitida debe ser rechazada
+        $invalidResponse = $this->post(route('productos.store'), [
+            'codigo' => 'UNI-ERR',
+            'nombre' => 'Producto_Invalido',
+            'categoria' => 'Materiales e Insumos',
+            'unidad_cantidad' => '5',
+            'unidad_tipo' => 'litros',
+            'estado' => 'activo',
+        ]);
+        $invalidResponse->assertSessionHasErrors(['unidad_tipo']);
+    }
+
+    public function test_vista_editar_separa_cantidad_y_abreviatura_de_unidad(): void
+    {
+        $this->actingAs($this->admin);
+
+        $prod = productos::create([
+            'codigo' => 'EDIT-UNI-01',
+            'nombre' => 'Producto_Con_Unidad',
+            'categoria' => 'Materiales e Insumos',
+            'unidad' => '4.8g',
+            'stock' => 0,
+            'estado' => 'activo',
+        ]);
+
+        $response = $this->get(route('productos.edit', $prod->id));
+
+        $response->assertStatus(200);
+        $response->assertSee('value="4.8"', false);
+        $response->assertSee('<option value="g" selected>', false);
     }
 }

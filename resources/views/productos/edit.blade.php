@@ -27,8 +27,8 @@
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label">Nombre:</label>
-                        <input type="text" name="nombre" class="form-control" value="{{ old('nombre', $producto->nombre) }}" required>
+                        <label for="nombre" class="form-label">Nombre:</label>
+                        <input type="text" name="nombre" id="nombre" class="form-control sin-espacios" value="{{ old('nombre', $producto->nombre) }}" pattern="\S+" title="No se permiten espacios" required>
                     </div>
 
                     <div class="mb-3">
@@ -39,7 +39,7 @@
                     <div class="mb-3">
                         <label for="categoria" class="form-label">Categoría:</label>
                         <select name="categoria" id="categoria" class="form-select" required>
-                            <option value="">-- Seleccione una categoría --</option>
+                            <option value=""> Seleccione una categoría </option>
                             @php
                                 $categorias = [
                                     'Tecnología y Cómputo',
@@ -67,14 +67,41 @@
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label">Unidad de Medida (Opcional):</label>
-                        <input type="text" name="unidad" class="form-control" value="{{ old('unidad', $producto->unidad) }}">
-                        <small class="text-muted">Si se deja vacío, se guardará como 'Unidad'.</small>
+                        <label for="unidad_cantidad" class="form-label">Unidad de Medida (Opcional):</label>
+                        @php
+                            $cantidadActual = '';
+                            $tipoActual = '';
+                            if (!empty($producto->unidad) && $producto->unidad !== 'Unidad') {
+                                if (preg_match('/^([0-9]+(?:\.[0-9]+)?)(g|kg|t)$/i', $producto->unidad, $coincidencia)) {
+                                    $cantidadActual = $coincidencia[1];
+                                    $tipoActual = strtolower($coincidencia[2]);
+                                } else {
+                                    $tipoActual = $producto->unidad;
+                                }
+                            }
+                            $unidadCantidadSeleccionada = old('unidad_cantidad', $cantidadActual);
+                            $unidadTipoSeleccionada = old('unidad_tipo', $tipoActual);
+                        @endphp
+                        <div class="input-group">
+                            <input type="number" name="unidad_cantidad" id="unidad_cantidad" class="form-control sin-espacios"
+                                   value="{{ $unidadCantidadSeleccionada }}" placeholder="Cantidad (ej: 5)" min="0.01" step="any">
+                            <select name="unidad_tipo" id="unidad_tipo" class="form-select">
+                                <option value="">Seleccione una unidad</option>
+                                @if(!empty($unidadTipoSeleccionada) && !array_key_exists($unidadTipoSeleccionada, $unidades))
+                                    <option value="{{ $unidadTipoSeleccionada }}" selected>{{ $unidadTipoSeleccionada }}</option>
+                                @endif
+                                @foreach($unidades as $abreviatura => $etiqueta)
+                                    <option value="{{ $abreviatura }}" {{ $unidadTipoSeleccionada == $abreviatura ? 'selected' : '' }}>
+                                        {{ $etiqueta }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label">Estado:</label>
-                        <select name="estado" class="form-control" required>
+                        <label for="estado" class="form-label">Estado:</label>
+                        <select name="estado" id="estado" class="form-select" required>
                             <option value="activo" {{ $producto->estado == 'activo' ? 'selected' : '' }}>Activo</option>
                             <option value="inactivo" {{ $producto->estado == 'inactivo' ? 'selected' : '' }}>Inactivo</option>
                         </select>

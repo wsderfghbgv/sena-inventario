@@ -229,6 +229,8 @@
                                     <a class="dropdown-item" href="{{ route('entradas.create') }}">
                                         Registrar Entrada
                                     </a>
+                                </li>
+                                <li>
                                     <a class="dropdown-item" href="{{ route('entradas.index') }}">
                                         Listado de Entradas
                                     </a>
@@ -344,5 +346,17 @@
 
     <!-- Bootstrap JS Bundle -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('keydown', function (e) {
+            if (e.target.classList?.contains('sin-espacios') && e.key === ' ') {
+                e.preventDefault();
+            }
+        });
+        document.addEventListener('input', function (e) {
+            if (e.target.classList?.contains('sin-espacios') && /\s/.test(e.target.value)) {
+                e.target.value = e.target.value.replace(/\s+/g, '');
+            }
+        });
+    </script>
 </body>
 </html>
