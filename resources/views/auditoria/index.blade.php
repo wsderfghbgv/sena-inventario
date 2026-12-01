@@ -14,12 +14,12 @@
     <div class="card-body">
         <form method="GET" action="{{ route('auditoria.index') }}">
             <div class="row g-2 align-items-end">
-                <div class="col-md-3">
+                <div class="col-12 col-md-6 col-xl">
                     <label class="form-label small fw-bold">Buscar Usuario o Descripción:</label>
                     <input type="text" name="buscar" class="form-control" placeholder="Ej: admin o Laptop" value="{{ request('buscar') }}">
                 </div>
 
-                <div class="col-md-2">
+                <div class="col-6 col-md-3 col-xl-2">
                     <label class="form-label small fw-bold">Acción:</label>
                     <select name="accion" class="form-select">
                         <option value="">Todas</option>
@@ -31,7 +31,7 @@
                     </select>
                 </div>
 
-                <div class="col-md-2">
+                <div class="col-6 col-md-3 col-xl-2">
                     <label class="form-label small fw-bold">Módulo:</label>
                     <select name="modulo" class="form-select">
                         <option value="">Todos</option>
@@ -43,20 +43,20 @@
                     </select>
                 </div>
 
-                <div class="col-md-2">
+                <div class="col-6 col-md-4 col-xl-auto">
                     <label class="form-label small fw-bold">Desde:</label>
                     <input type="date" name="desde" class="form-control" value="{{ request('desde') }}">
                 </div>
 
-                <div class="col-md-2">
+                <div class="col-6 col-md-4 col-xl-auto">
                     <label class="form-label small fw-bold">Hasta:</label>
                     <input type="date" name="hasta" class="form-control" value="{{ request('hasta') }}">
                 </div>
 
-                <div class="col-md-1 d-flex gap-1">
-                    <button type="submit" class="btn btn-primary w-100" title="Filtrar">Filtrar</button>
+                <div class="col-12 col-md-4 col-xl-auto d-flex gap-2">
+                    <button type="submit" class="btn btn-primary flex-fill" title="Filtrar">Filtrar</button>
                     @if(request()->hasAny(['buscar', 'accion', 'modulo', 'desde', 'hasta']))
-                        <a href="{{ route('auditoria.index') }}" class="btn btn-outline-secondary" title="Limpiar">Limpiar</a>
+                        <a href="{{ route('auditoria.index') }}" class="btn btn-outline-secondary flex-fill" title="Limpiar">Limpiar</a>
                     @endif
                 </div>
             </div>

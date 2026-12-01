@@ -15,12 +15,12 @@
     <div class="card-body">
         <form method="GET" action="{{ route('usuarios.index') }}">
             <div class="row g-2 align-items-end">
-                <div class="col-md-5">
+                <div class="col-12 col-md-6 col-lg">
                     <label class="form-label small fw-bold">Buscar por Nombre o Correo:</label>
                     <input type="text" name="buscar" class="form-control" placeholder="Ej: Carlos o usuario@sena.edu.co" value="{{ request('buscar') }}">
                 </div>
 
-                <div class="col-md-3">
+                <div class="col-6 col-md-3 col-lg-3">
                     <label class="form-label small fw-bold">Rol:</label>
                     <select name="rol_id" class="form-select">
                         <option value="">Todos los roles</option>
@@ -32,7 +32,7 @@
                     </select>
                 </div>
 
-                <div class="col-md-2">
+                <div class="col-6 col-md-3 col-lg-2">
                     <label class="form-label small fw-bold">Estado:</label>
                     <select name="estado" class="form-select">
                         <option value="">Todos</option>
@@ -41,10 +41,10 @@
                     </select>
                 </div>
 
-                <div class="col-md-2 d-flex gap-2">
-                    <button type="submit" class="btn btn-primary w-100">Filtrar</button>
+                <div class="col-12 col-lg-auto d-flex gap-2">
+                    <button type="submit" class="btn btn-primary flex-fill">Filtrar</button>
                     @if(request()->hasAny(['buscar', 'rol_id', 'estado']))
-                        <a href="{{ route('usuarios.index') }}" class="btn btn-outline-secondary" title="Limpiar filtros">Limpiar</a>
+                        <a href="{{ route('usuarios.index') }}" class="btn btn-outline-secondary flex-fill" title="Limpiar filtros">Limpiar</a>
                     @endif
                 </div>
             </div>
