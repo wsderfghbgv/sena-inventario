@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class productos extends Model
 {
@@ -45,5 +46,13 @@ class productos extends Model
     public function estaActivo(): bool
     {
         return $this->estado === 'activo';
+    }
+
+    /**
+     * Existencias de este producto distribuidas por ubicación (RF-014, RF-017).
+     */
+    public function locationStocks(): HasMany
+    {
+        return $this->hasMany(LocationStock::class, 'producto_id');
     }
 }

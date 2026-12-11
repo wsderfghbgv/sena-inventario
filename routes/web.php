@@ -7,6 +7,7 @@ use App\Http\Controllers\AuditoriaController;
 use App\Http\Controllers\LocationController;
 use App\Http\Controllers\PermisoController;
 use App\Http\Controllers\ProductosController;
+use App\Http\Controllers\TrasladoController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\EntradaController;
 
@@ -50,10 +51,26 @@ Route::middleware(['auth', 'role'])->group(function () {
     Route::middleware('permission:locations.editar')->group(function () {
         Route::get('/locations/{location}/edit', [LocationController::class, 'edit'])->name('locations.edit');
         Route::put('/locations/{location}', [LocationController::class, 'update'])->name('locations.update');
+        Route::patch('/locations/{location}/estado', [LocationController::class, 'cambiarEstado'])->name('locations.estado');
     });
 
     Route::middleware('permission:locations.eliminar')->group(function () {
         Route::delete('/locations/{location}', [LocationController::class, 'destroy'])->name('locations.destroy');
+    });
+
+    // Plano interactivo 2D de ubicaciones (RF-018)
+    Route::middleware('permission:locations.plano')->group(function () {
+        Route::get('/locations/plano', [LocationController::class, 'plano'])->name('locations.plano');
+    });
+
+    // Traslados entre ubicaciones (RF-019)
+    Route::middleware('permission:traslados.crear')->group(function () {
+        Route::get('/traslados/create', [TrasladoController::class, 'create'])->name('traslados.create');
+        Route::post('/traslados', [TrasladoController::class, 'store'])->name('traslados.store');
+    });
+
+    Route::middleware('permission:traslados.ver')->group(function () {
+        Route::get('/traslados', [TrasladoController::class, 'index'])->name('traslados.index');
     });
 
     // Módulos de consulta accesibles con permiso de lectura (RF-022)

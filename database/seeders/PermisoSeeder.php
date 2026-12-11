@@ -20,11 +20,14 @@ class PermisoSeeder extends Seeder
             ['nombre' => 'productos.editar', 'descripcion' => 'Modificar información de productos', 'modulo' => 'Productos'],
             ['nombre' => 'productos.eliminar', 'descripcion' => 'Eliminar productos del inventario', 'modulo' => 'Productos'],
 
-            // Ubicaciones
-            ['nombre' => 'locations.ver', 'descripcion' => 'Consultar listado de ubicaciones', 'modulo' => 'Ubicaciones'],
+            // Ubicaciones y Plano 2D
+            ['nombre' => 'locations.ver', 'descripcion' => 'Consultar listado de ubicaciones y existencias', 'modulo' => 'Ubicaciones'],
             ['nombre' => 'locations.crear', 'descripcion' => 'Crear nuevas ubicaciones', 'modulo' => 'Ubicaciones'],
-            ['nombre' => 'locations.editar', 'descripcion' => 'Modificar datos de ubicaciones', 'modulo' => 'Ubicaciones'],
+            ['nombre' => 'locations.editar', 'descripcion' => 'Modificar datos, coordenadas y estado de ubicaciones', 'modulo' => 'Ubicaciones'],
             ['nombre' => 'locations.eliminar', 'descripcion' => 'Eliminar ubicaciones', 'modulo' => 'Ubicaciones'],
+            ['nombre' => 'locations.plano', 'descripcion' => 'Visualizar plano interactivo 2D de ubicaciones', 'modulo' => 'Ubicaciones'],
+            ['nombre' => 'traslados.ver', 'descripcion' => 'Consultar historial de traslados entre ubicaciones', 'modulo' => 'Ubicaciones'],
+            ['nombre' => 'traslados.crear', 'descripcion' => 'Trasladar existencias entre ubicaciones', 'modulo' => 'Ubicaciones'],
 
             // Seguridad y Auditoría
             ['nombre' => 'usuarios.gestionar', 'descripcion' => 'Administrar usuarios y roles', 'modulo' => 'Usuarios'],
@@ -54,6 +57,9 @@ class PermisoSeeder extends Seeder
                 $permisosCreados['locations.ver']->id,
                 $permisosCreados['locations.crear']->id,
                 $permisosCreados['locations.editar']->id,
+                $permisosCreados['locations.plano']->id,
+                $permisosCreados['traslados.ver']->id,
+                $permisosCreados['traslados.crear']->id,
             ];
             $instructor->permisos()->sync($instructorPermisos);
         }
@@ -62,6 +68,8 @@ class PermisoSeeder extends Seeder
             $aprendizPermisos = [
                 $permisosCreados['productos.ver']->id,
                 $permisosCreados['locations.ver']->id,
+                $permisosCreados['locations.plano']->id,
+                $permisosCreados['traslados.ver']->id,
             ];
             $aprendiz->permisos()->sync($aprendizPermisos);
         }

@@ -2,11 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Auditoria;
 use App\Models\Entrada;
 use App\Models\Location;
+use App\Models\LocationStock;
 use App\Models\productos;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 class EntradaController extends Controller
@@ -39,7 +42,10 @@ class EntradaController extends Controller
             'numero' => 'required|string|max:255|unique:entradas,numero',
             'fecha' => 'required|date',
             'hora' => 'required|date_format:H:i',
-            'ubicacion_id' => 'required|exists:locations,id',
+            'ubicacion_id' => [
+                'required',
+                Rule::exists('locations', 'id')->where(fn ($q) => $q->where('is_active', true)),
+            ],
             'observaciones' => 'nullable|string',
             'detalles' => 'required|array|min:1',
             'detalles.*.producto_id' => 'required|distinct|exists:productos,id',
@@ -56,7 +62,7 @@ class EntradaController extends Controller
             'hora.date_format' => 'Ingresa una hora válida.',
 
             'ubicacion_id.required' => 'Debes seleccionar una ubicación.',
-            'ubicacion_id.exists' => 'La ubicación seleccionada no es válida.',
+            'ubicacion_id.exists' => 'La ubicación seleccionada no existe o se encuentra inactiva.',
 
             'detalles.required' => 'Debes agregar al menos un producto.',
             'detalles.min' => 'Debes agregar al menos un producto.',
@@ -132,6 +138,16 @@ class EntradaController extends Controller
                 ]);
             }
 
+            $ubicacion = Location::whereKey($entrada->ubicacion_id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if (!$ubicacion->is_active) {
+                throw ValidationException::withMessages([
+                    'ubicacion_id' => 'No se puede confirmar la entrada porque la ubicación destino está inactiva.',
+                ]);
+            }
+
             $detalles = $entrada->detalles()->get();
 
             if ($detalles->isEmpty()) {
@@ -146,11 +162,38 @@ class EntradaController extends Controller
                     ->firstOrFail();
 
                 $producto->increment('stock', $detalle->cantidad);
+
+                // RF-017: Asociar existencias a la ubicación específica
+                $locationStock = LocationStock::firstOrCreate(
+                    [
+                        'ubicacion_id' => $entrada->ubicacion_id,
+                        'producto_id' => $detalle->producto_id,
+                    ],
+                    ['cantidad' => 0]
+                );
+
+                LocationStock::whereKey($locationStock->id)
+                    ->lockForUpdate()
+                    ->increment('cantidad', $detalle->cantidad);
             }
 
             $entrada->update([
                 'estado' => 'confirmada',
             ]);
+
+            Auditoria::registrar(
+                'CONFIRMAR_ENTRADA',
+                'Entradas',
+                "Confirmación de entrada [{$entrada->numero}] en ubicación [{$ubicacion->code}] {$ubicacion->name}.",
+                [
+                    'entrada_id' => $entrada->id,
+                    'ubicacion_id' => $ubicacion->id,
+                    'items' => $detalles->map(fn ($d) => [
+                        'producto_id' => $d->producto_id,
+                        'cantidad' => $d->cantidad,
+                    ])->values()->all(),
+                ]
+            );
         });
 
         return redirect()

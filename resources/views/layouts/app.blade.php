@@ -221,6 +221,13 @@
                                         @endif
                                     </a>
                                 </li>
+                                @if(Auth::user()->tienePermiso('locations.plano'))
+                                    <li>
+                                        <a class="dropdown-item" href="{{ route('locations.plano') }}">
+                                            Plano Interactivo 2D
+                                        </a>
+                                    </li>
+                                @endif
                                 <li><hr class="dropdown-divider"></li>
                                 <li>
                                     <h6 class="dropdown-header text-uppercase small text-muted">Movimientos</h6>
@@ -235,6 +242,20 @@
                                         Listado de Entradas
                                     </a>
                                 </li>
+                                @if(Auth::user()->tienePermiso('traslados.crear'))
+                                    <li>
+                                        <a class="dropdown-item" href="{{ route('traslados.create') }}">
+                                            Trasladar Existencias
+                                        </a>
+                                    </li>
+                                @endif
+                                @if(Auth::user()->tienePermiso('traslados.ver'))
+                                    <li>
+                                        <a class="dropdown-item" href="{{ route('traslados.index') }}">
+                                            Historial de Traslados
+                                        </a>
+                                    </li>
+                                @endif
                             </ul>
                         </li>
 

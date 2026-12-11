@@ -60,7 +60,7 @@
                             <option value="">Seleccione una ubicación</option>
                             @foreach($ubicaciones as $ubicacion)
                                 <option value="{{ $ubicacion->id }}"
-                                    {{ old('ubicacion_id') == $ubicacion->id ? 'selected' : '' }}>
+                                    {{ old('ubicacion_id', request('ubicacion_id')) == $ubicacion->id ? 'selected' : '' }}>
                                     {{ $ubicacion->name }}
                                 </option>
                             @endforeach
